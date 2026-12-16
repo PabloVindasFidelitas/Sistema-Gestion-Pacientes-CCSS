@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block titulo %}Pacientes{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Pacientes</h2>
+    <a href="{{ url_for('rutas.nuevo_paciente') }}" class="btn btn-primario">+ Nuevo Paciente</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por nombre, apellidos o cédula..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.pacientes') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    <div class="tabla-cabecera">
+        <span>{{ pacientes|length }} registro(s) encontrado(s)</span>
+    </div>
+    {% if pacientes %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Cédula</th>
+                <th>Nombre</th>
+                <th>Edad</th>
+                <th>Sexo</th>
+                <th>Teléfono</th>
+                <th>Tipo Sangre</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in pacientes %}
+            <tr>
+                <td>{{ p.cedula }}</td>
+                <td>{{ p.nombre }} {{ p.apellidos }}</td>
+                <td>{{ p.edad }} años</td>
+                <td>{{ 'Masculino' if p.sexo == 'M' else 'Femenino' if p.sexo == 'F' else 'Otro' }}</td>
+                <td>{{ p.telefono or '-' }}</td>
+                <td><span class="badge badge-info">{{ p.tipo_sangre or '-' }}</span></td>
+                <td><span class="badge badge-{{ p.estado }}">{{ p.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_paciente', id_paciente=p.id_paciente) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_paciente', id_paciente=p.id_paciente) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar al paciente {{ p.nombre }} {{ p.apellidos }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron pacientes.</p>
+    {% endif %}
+</div>
+{% endblock %}

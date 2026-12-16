@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Centros de Salud{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Centros de Salud</h2>
+    <a href="{{ url_for('rutas.nuevo_centro') }}" class="btn btn-primario">+ Nuevo Centro</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por nombre..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.centros') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if centros %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Tipo</th>
+                <th>Provincia</th>
+                <th>Cantón</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in centros %}
+            <tr>
+                <td>{{ c.nombre }}</td>
+                <td>{{ c.tipo_centro }}</td>
+                <td>{{ c.provincia }}</td>
+                <td>{{ c.canton }}</td>
+                <td>{{ c.telefono or '-' }}</td>
+                <td><span class="badge badge-{{ c.estado }}">{{ c.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_centro', id_centro=c.id_centro) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_centro', id_centro=c.id_centro) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar el centro {{ c.nombre }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron centros de salud.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Procedimiento{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Procedimiento Médico</h2>
+    <a href="{{ url_for('rutas.procedimientos') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="id_consulta">Consulta Médica <span class="requerido">*</span></label>
+                <select id="id_consulta" name="id_consulta" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for c in consultas %}
+                    <option value="{{ c.id_consulta }}" {{ 'selected' if procedimiento and procedimiento.id_consulta == c.id_consulta }}>
+                        #{{ c.id_consulta }} - {{ c.paciente }} ({{ c.fecha_hora.strftime('%d/%m/%Y') if c.fecha_hora else '' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="nombre_proc">Nombre del Procedimiento <span class="requerido">*</span></label>
+                <input type="text" id="nombre_proc" name="nombre_proc" required maxlength="120"
+                       value="{{ procedimiento.nombre_proc if procedimiento else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-grupo form-completo">
+            <label for="descripcion">Descripción</label>
+            <textarea id="descripcion" name="descripcion" class="form-control" rows="2">{{ procedimiento.descripcion if procedimiento else '' }}</textarea>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="fecha_realizacion">Fecha de Realización</label>
+                <input type="date" id="fecha_realizacion" name="fecha_realizacion"
+                       value="{{ procedimiento.fecha_realizacion.strftime('%Y-%m-%d') if procedimiento and procedimiento.fecha_realizacion else '' }}"
+                       class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    {% for est in ['programado','realizado','cancelado'] %}
+                    <option value="{{ est }}" {{ 'selected' if procedimiento and procedimiento.estado == est else ('selected' if not procedimiento and est == 'programado' else '') }}>{{ est|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grupo form-completo">
+            <label for="resultado">Resultado</label>
+            <textarea id="resultado" name="resultado" class="form-control" rows="2">{{ procedimiento.resultado if procedimiento else '' }}</textarea>
+        </div>
+        <div class="form-grupo form-completo">
+            <label for="observaciones">Observaciones</label>
+            <textarea id="observaciones" name="observaciones" class="form-control" rows="2">{{ procedimiento.observaciones if procedimiento else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nuevo' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.procedimientos') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

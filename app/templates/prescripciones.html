@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Prescripciones{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Prescripciones</h2>
+    <a href="{{ url_for('rutas.nueva_prescripcion') }}" class="btn btn-primario">+ Nueva Prescripción</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por paciente o medicamento..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.prescripciones') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if prescripciones %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Paciente</th>
+                <th>Medicamento</th>
+                <th>Dosis</th>
+                <th>Frecuencia</th>
+                <th>Duración</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in prescripciones %}
+            <tr>
+                <td>{{ p.fecha_emision.strftime('%d/%m/%Y') if p.fecha_emision else '-' }}</td>
+                <td>{{ p.paciente }}</td>
+                <td>{{ p.medicamento }}</td>
+                <td>{{ p.dosis }}</td>
+                <td>{{ p.frecuencia }}</td>
+                <td>{{ p.duracion or '-' }}</td>
+                <td><span class="badge badge-{{ p.estado }}">{{ p.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_prescripcion', id_prescripcion=p.id_prescripcion) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_prescripcion', id_prescripcion=p.id_prescripcion) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar esta prescripción?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron prescripciones.</p>
+    {% endif %}
+</div>
+{% endblock %}

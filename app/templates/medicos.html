@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Médicos{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Médicos</h2>
+    <a href="{{ url_for('rutas.nuevo_medico') }}" class="btn btn-primario">+ Nuevo Médico</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por nombre, apellidos o especialidad..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.medicos') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if medicos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Especialidad</th>
+                <th>Centro de Salud</th>
+                <th>Teléfono</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in medicos %}
+            <tr>
+                <td>{{ m.codigo_prof }}</td>
+                <td>{{ m.nombre }} {{ m.apellidos }}</td>
+                <td>{{ m.especialidad }}</td>
+                <td>{{ m.nombre_centro or '-' }}</td>
+                <td>{{ m.telefono or '-' }}</td>
+                <td><span class="badge badge-{{ m.estado }}">{{ m.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_medico', id_medico=m.id_medico) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_medico', id_medico=m.id_medico) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar al médico {{ m.nombre }} {{ m.apellidos }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron médicos.</p>
+    {% endif %}
+</div>
+{% endblock %}

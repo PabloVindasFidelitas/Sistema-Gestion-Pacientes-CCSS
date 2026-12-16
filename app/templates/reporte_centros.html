@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas por Centro{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Consultas por Centro de Salud</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Vista: <code>v_consultas_por_centro</code>.</p>
+<div class="seccion-tabla">
+    {% if datos %}
+    <table class="tabla">
+        <thead>
+            <tr><th>Centro de Salud</th><th>Tipo</th><th>Provincia</th><th>Total</th><th>Completadas</th><th>Canceladas</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.centro_salud }}</td>
+                <td>{{ d.tipo_centro }}</td>
+                <td>{{ d.provincia }}</td>
+                <td>{{ d.total_consultas }}</td>
+                <td>{{ d.completadas }}</td>
+                <td>{{ d.canceladas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="sin-datos">No hay datos disponibles.</p>
+    {% endif %}
+</div>
+{% endblock %}

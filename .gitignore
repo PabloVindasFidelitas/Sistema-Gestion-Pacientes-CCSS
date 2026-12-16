@@ -1,0 +1,22 @@
+﻿# Variables de entorno
+.env
+
+# Entorno virtual
+.venv/
+venv/
+
+# Python compilado
+__pycache__/
+*.pyc
+*.pyo
+
+# IDEs
+.vscode/
+.idea/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+
+__pycache__/
+*.pyc

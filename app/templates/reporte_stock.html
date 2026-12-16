@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block titulo %}Stock Bajo{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Medicamentos con Existencias Bajas</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Cursor: <code>fn_cursor_medicamentos_bajo_stock({{ umbral }})</code>.</p>
+
+<form class="buscador" method="get">
+    <label>Umbral de alerta:</label>
+    <input type="number" name="umbral" value="{{ umbral }}" min="1" max="100" class="form-control" style="width:80px">
+    <button type="submit" class="btn btn-primario">Aplicar</button>
+</form>
+
+<div class="seccion-tabla">
+    {% if datos %}
+    <table class="tabla">
+        <thead>
+            <tr><th>Código</th><th>Nombre</th><th>Existencias</th><th>Vencimiento</th><th>Alerta</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr class="{{ 'fila-alerta' if d.existencias < 5 }}">
+                <td>{{ d.codigo }}</td>
+                <td>{{ d.nombre }}</td>
+                <td>{{ d.existencias }}</td>
+                <td>{{ d.fecha_vencimiento.strftime('%d/%m/%Y') if d.fecha_vencimiento else '-' }}</td>
+                <td><span class="badge badge-{{ 'peligro' if d.alerta in ['SIN EXISTENCIAS','CRÍTICO'] else 'advertencia' }}">{{ d.alerta }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="sin-datos">No hay medicamentos con existencias por debajo de {{ umbral }} unidades.</p>
+    {% endif %}
+</div>
+{% endblock %}

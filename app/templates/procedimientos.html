@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Procedimientos Médicos{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Procedimientos Médicos</h2>
+    <a href="{{ url_for('rutas.nuevo_procedimiento') }}" class="btn btn-primario">+ Nuevo Procedimiento</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por paciente o nombre del procedimiento..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.procedimientos') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if procedimientos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Paciente</th>
+                <th>Procedimiento</th>
+                <th>Fecha</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in procedimientos %}
+            <tr>
+                <td>{{ p.id_procedimiento }}</td>
+                <td>{{ p.paciente }}</td>
+                <td>{{ p.nombre_proc }}</td>
+                <td>{{ p.fecha_realizacion.strftime('%d/%m/%Y') if p.fecha_realizacion else '-' }}</td>
+                <td><span class="badge badge-{{ p.estado }}">{{ p.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_procedimiento', id_procedimiento=p.id_procedimiento) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_procedimiento', id_procedimiento=p.id_procedimiento) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar el procedimiento {{ p.nombre_proc }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron procedimientos médicos.</p>
+    {% endif %}
+</div>
+{% endblock %}

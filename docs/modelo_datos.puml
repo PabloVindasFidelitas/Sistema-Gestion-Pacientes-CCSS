@@ -1,0 +1,184 @@
+@startuml modelo_datos
+' ============================================================
+' Diagrama Entidad-Relación - Sistema de Gestión de Pacientes
+' PlantUML - Proyecto Académico CCSS
+' ============================================================
+
+!define PK(x) <b><color:DarkGoldenRod>x</color></b>
+!define FK(x) <color:DarkBlue>x</color>
+
+skinparam linetype ortho
+skinparam backgroundColor #FAFAFA
+skinparam entityBackgroundColor #E8F0FB
+skinparam entityBorderColor #1A4F8A
+skinparam entityFontColor #0F3460
+
+entity "centros_salud" as CS {
+  PK(id_centro) : SERIAL
+  --
+  nombre : VARCHAR(120)
+  tipo_centro : VARCHAR(50)
+  provincia : VARCHAR(40)
+  canton : VARCHAR(60)
+  direccion : TEXT
+  telefono : VARCHAR(20)
+  estado : VARCHAR(10)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "medicos" as M {
+  PK(id_medico) : SERIAL
+  --
+  codigo_prof : VARCHAR(20) UNIQUE
+  nombre : VARCHAR(60)
+  apellidos : VARCHAR(80)
+  especialidad : VARCHAR(80)
+  telefono : VARCHAR(20)
+  correo : VARCHAR(100)
+  FK(id_centro) : INT
+  estado : VARCHAR(10)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "pacientes" as P {
+  PK(id_paciente) : SERIAL
+  --
+  cedula : VARCHAR(20) UNIQUE
+  nombre : VARCHAR(60)
+  apellidos : VARCHAR(80)
+  fecha_nac : DATE
+  sexo : CHAR(1)
+  telefono : VARCHAR(20)
+  correo : VARCHAR(100)
+  direccion : TEXT
+  tipo_sangre : VARCHAR(5)
+  estado : VARCHAR(10)
+  <b>info_medica : JSONB</b>
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "consultas" as C {
+  PK(id_consulta) : SERIAL
+  --
+  FK(id_paciente) : INT
+  FK(id_medico) : INT
+  FK(id_centro) : INT
+  fecha_hora : TIMESTAMPTZ
+  motivo : TEXT
+  diagnostico : TEXT
+  observaciones : TEXT
+  estado : VARCHAR(20)
+  <b>signos_vitales : JSONB</b>
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "medicamentos" as MED {
+  PK(id_medicamento) : SERIAL
+  --
+  codigo : VARCHAR(20) UNIQUE
+  nombre : VARCHAR(100)
+  descripcion : TEXT
+  presentacion : VARCHAR(60)
+  concentracion : VARCHAR(60)
+  existencias : INT
+  fecha_vencimiento : DATE
+  estado : VARCHAR(10)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "prescripciones" as PR {
+  PK(id_prescripcion) : SERIAL
+  --
+  FK(id_consulta) : INT
+  FK(id_medicamento) : INT
+  dosis : VARCHAR(60)
+  frecuencia : VARCHAR(60)
+  duracion : VARCHAR(60)
+  indicaciones : TEXT
+  fecha_emision : DATE
+  estado : VARCHAR(10)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "laboratorios" as L {
+  PK(id_laboratorio) : SERIAL
+  --
+  FK(id_consulta) : INT
+  tipo_examen : VARCHAR(100)
+  fecha_solicitud : DATE
+  fecha_resultado : DATE
+  <b>resultados : JSONB</b>
+  observaciones : TEXT
+  estado : VARCHAR(20)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "procedimientos" as PROC {
+  PK(id_procedimiento) : SERIAL
+  --
+  FK(id_consulta) : INT
+  nombre_proc : VARCHAR(120)
+  descripcion : TEXT
+  fecha_realizacion : DATE
+  resultado : TEXT
+  observaciones : TEXT
+  estado : VARCHAR(20)
+  created_at : TIMESTAMPTZ
+  updated_at : TIMESTAMPTZ
+}
+
+entity "auditoria" as AUD {
+  PK(id_auditoria) : SERIAL
+  --
+  tabla_afectada : VARCHAR(60)
+  operacion : VARCHAR(10)
+  fecha_hora : TIMESTAMPTZ
+  usuario_bd : VARCHAR(60)
+  datos_anteriores : JSONB
+  datos_nuevos : JSONB
+}
+
+' ============================================================
+' Relaciones
+' ============================================================
+CS ||--o{ M  : "tiene asignados"
+M  ||--o{ C  : "atiende"
+P  ||--o{ C  : "es atendido en"
+CS ||--o{ C  : "sede de"
+C  ||--o{ PR : "genera"
+C  ||--o{ L  : "solicita"
+C  ||--o{ PROC : "incluye"
+MED ||--o{ PR : "se prescribe en"
+
+note right of P
+  Campos JSONB:
+  info_medica (alergias, antecedentes)
+  Índice GIN para búsquedas rápidas
+end note
+
+note right of C
+  Campo JSONB:
+  signos_vitales
+  Índice GIN
+end note
+
+note right of L
+  Campo JSONB:
+  resultados de exámenes
+  Índice GIN
+end note
+
+note bottom of AUD
+  Tabla auxiliar de auditoría
+  Generada automáticamente por triggers
+  Solo lectura desde la aplicación
+end note
+
+@enduml

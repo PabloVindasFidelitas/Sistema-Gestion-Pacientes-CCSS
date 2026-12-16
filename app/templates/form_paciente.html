@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Paciente{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Paciente</h2>
+    <a href="{{ url_for('rutas.pacientes') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <h3>Datos Personales</h3>
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="cedula">Cédula <span class="requerido">*</span></label>
+                <input type="text" id="cedula" name="cedula" required maxlength="20"
+                       value="{{ paciente.cedula if paciente else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="nombre">Nombre <span class="requerido">*</span></label>
+                <input type="text" id="nombre" name="nombre" required maxlength="60"
+                       value="{{ paciente.nombre if paciente else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="apellidos">Apellidos <span class="requerido">*</span></label>
+                <input type="text" id="apellidos" name="apellidos" required maxlength="80"
+                       value="{{ paciente.apellidos if paciente else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="fecha_nac">Fecha de Nacimiento <span class="requerido">*</span></label>
+                <input type="date" id="fecha_nac" name="fecha_nac" required
+                       value="{{ paciente.fecha_nac.strftime('%Y-%m-%d') if paciente and paciente.fecha_nac else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="sexo">Sexo <span class="requerido">*</span></label>
+                <select id="sexo" name="sexo" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    <option value="M" {{ 'selected' if paciente and paciente.sexo == 'M' }}>Masculino</option>
+                    <option value="F" {{ 'selected' if paciente and paciente.sexo == 'F' }}>Femenino</option>
+                    <option value="O" {{ 'selected' if paciente and paciente.sexo == 'O' }}>Otro</option>
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="tipo_sangre">Tipo de Sangre</label>
+                <select id="tipo_sangre" name="tipo_sangre" class="form-control">
+                    <option value="">-- No indicado --</option>
+                    {% for t in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+                    <option value="{{ t }}" {{ 'selected' if paciente and paciente.tipo_sangre == t }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" maxlength="20"
+                       value="{{ paciente.telefono if paciente else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="correo">Correo Electrónico</label>
+                <input type="email" id="correo" name="correo" maxlength="100"
+                       value="{{ paciente.correo if paciente else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    <option value="activo" {{ 'selected' if not paciente or paciente.estado == 'activo' }}>Activo</option>
+                    <option value="inactivo" {{ 'selected' if paciente and paciente.estado == 'inactivo' }}>Inactivo</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grupo form-completo">
+            <label for="direccion">Dirección</label>
+            <textarea id="direccion" name="direccion" class="form-control" rows="2">{{ paciente.direccion if paciente else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-seccion">
+        <h3>Información Médica (JSONB)</h3>
+        <p class="form-ayuda">Esta información se almacena como documento JSON en PostgreSQL. Permite búsquedas avanzadas por alergias y antecedentes.</p>
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="alergias">Alergias (separadas por coma)</label>
+                <input type="text" id="alergias" name="alergias"
+                       value="{{ paciente.info_medica.get('alergias', [])|join(', ') if paciente and paciente.info_medica else '' }}"
+                       placeholder="Penicilina, Aspirina, Polen..." class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="antecedentes">Antecedentes (separados por coma)</label>
+                <input type="text" id="antecedentes" name="antecedentes"
+                       value="{{ paciente.info_medica.get('antecedentes', [])|join(', ') if paciente and paciente.info_medica else '' }}"
+                       placeholder="Hipertensión, Diabetes..." class="form-control">
+            </div>
+        </div>
+        <div class="form-grupo form-completo">
+            <label for="observaciones_jsonb">Observaciones adicionales</label>
+            <textarea id="observaciones_jsonb" name="observaciones_jsonb" class="form-control" rows="2"
+            >{{ paciente.info_medica.get('observaciones', '') if paciente and paciente.info_medica else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nuevo' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.pacientes') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

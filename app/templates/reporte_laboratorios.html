@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Resultados de Laboratorio{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Resultados de Laboratorio</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Vista: <code>v_resultados_laboratorio</code> — resultados almacenados en JSONB.</p>
+<div class="seccion-tabla">
+    {% if datos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr><th>Paciente</th><th>Tipo Examen</th><th>Médico</th><th>Solicitud</th><th>Resultado</th><th>Estado</th><th>Resultados JSONB</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.paciente }}</td>
+                <td>{{ d.tipo_examen }}</td>
+                <td>{{ d.medico }}</td>
+                <td>{{ d.fecha_solicitud.strftime('%d/%m/%Y') if d.fecha_solicitud else '-' }}</td>
+                <td>{{ d.fecha_resultado.strftime('%d/%m/%Y') if d.fecha_resultado else 'Pendiente' }}</td>
+                <td><span class="badge badge-{{ d.estado }}">{{ d.estado|replace('_',' ')|title }}</span></td>
+                <td><code class="json-preview">{{ d.resultados | tojson }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No hay resultados disponibles.</p>
+    {% endif %}
+</div>
+{% endblock %}

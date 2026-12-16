@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Centro de Salud{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Centro de Salud</h2>
+    <a href="{{ url_for('rutas.centros') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <div class="form-fila">
+            <div class="form-grupo form-completo">
+                <label for="nombre">Nombre del Centro <span class="requerido">*</span></label>
+                <input type="text" id="nombre" name="nombre" required maxlength="120"
+                       value="{{ centro.nombre if centro else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="tipo_centro">Tipo de Centro <span class="requerido">*</span></label>
+                <select id="tipo_centro" name="tipo_centro" required class="form-control">
+                    {% for t in ['Hospital', 'EBAIS', 'Clínica', 'Centro Especializado'] %}
+                    <option value="{{ t }}" {{ 'selected' if centro and centro.tipo_centro == t }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="provincia">Provincia <span class="requerido">*</span></label>
+                <select id="provincia" name="provincia" required class="form-control">
+                    {% for prov in ['San José','Alajuela','Cartago','Heredia','Guanacaste','Puntarenas','Limón'] %}
+                    <option value="{{ prov }}" {{ 'selected' if centro and centro.provincia == prov }}>{{ prov }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="canton">Cantón <span class="requerido">*</span></label>
+                <input type="text" id="canton" name="canton" required maxlength="60"
+                       value="{{ centro.canton if centro else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo form-completo">
+                <label for="direccion">Dirección</label>
+                <textarea id="direccion" name="direccion" class="form-control" rows="2">{{ centro.direccion if centro else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" maxlength="20"
+                       value="{{ centro.telefono if centro else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    <option value="activo" {{ 'selected' if not centro or centro.estado == 'activo' }}>Activo</option>
+                    <option value="inactivo" {{ 'selected' if centro and centro.estado == 'inactivo' }}>Inactivo</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nuevo' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.centros') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

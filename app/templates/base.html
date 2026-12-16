@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block titulo %}Sistema CCSS{% endblock %} | Sistema de Gestión de Pacientes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+    <!-- Encabezado -->
+    <header class="encabezado">
+        <div class="encabezado-contenido">
+            <div class="logo-area">
+                <div>
+                    <h1 class="titulo-sistema">Sistema de Gestión de Pacientes</h1>
+                    <p class="subtitulo-sistema">Proyecto Académico - Bases de Datos NoSQL</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="contenedor-principal">
+        <!-- Menú lateral -->
+        <nav class="menu-lateral">
+            <ul class="nav-lista">
+                <li><a href="{{ url_for('rutas.inicio') }}" class="nav-link {% if request.endpoint == 'rutas.inicio' %}activo{% endif %}">
+                    Inicio
+                </a></li>
+
+                <li class="nav-separador">Registros</li>
+
+                <li><a href="{{ url_for('rutas.pacientes') }}" class="nav-link {% if request.endpoint and 'paciente' in request.endpoint %}activo{% endif %}">
+                    Pacientes
+                </a></li>
+                <li><a href="{{ url_for('rutas.medicos') }}" class="nav-link {% if request.endpoint and 'medico' in request.endpoint %}activo{% endif %}">
+                    Médicos
+                </a></li>
+                <li><a href="{{ url_for('rutas.centros') }}" class="nav-link {% if request.endpoint and 'centro' in request.endpoint %}activo{% endif %}">
+                    Centros de Salud
+                </a></li>
+
+                <li class="nav-separador">Atención Médica</li>
+
+                <li><a href="{{ url_for('rutas.consultas') }}" class="nav-link {% if request.endpoint and 'consulta' in request.endpoint %}activo{% endif %}">
+                    Consultas
+                </a></li>
+                <li><a href="{{ url_for('rutas.laboratorios') }}" class="nav-link {% if request.endpoint and 'laboratorio' in request.endpoint %}activo{% endif %}">
+                    Laboratorios
+                </a></li>
+                <li><a href="{{ url_for('rutas.prescripciones') }}" class="nav-link {% if request.endpoint and 'prescripcion' in request.endpoint %}activo{% endif %}">
+                    Prescripciones
+                </a></li>
+                <li><a href="{{ url_for('rutas.procedimientos') }}" class="nav-link {% if request.endpoint and 'procedimiento' in request.endpoint %}activo{% endif %}">
+                    Procedimientos
+                </a></li>
+
+                <li class="nav-separador">Inventario</li>
+
+                <li><a href="{{ url_for('rutas.medicamentos') }}" class="nav-link {% if request.endpoint and 'medicamento' in request.endpoint %}activo{% endif %}">
+                    Medicamentos
+                </a></li>
+
+                <li class="nav-separador">Consultas</li>
+
+                <li><a href="{{ url_for('rutas.reportes') }}" class="nav-link {% if request.endpoint and 'reporte' in request.endpoint %}activo{% endif %}">
+                    Reportes
+                </a></li>
+            </ul>
+        </nav>
+
+        <!-- Contenido principal -->
+        <main class="contenido-principal">
+            <!-- Mensajes flash -->
+            {% with mensajes = get_flashed_messages(with_categories=true) %}
+                {% if mensajes %}
+                    {% for categoria, mensaje in mensajes %}
+                        <div class="alerta alerta-{{ categoria }}">
+                            {{ mensaje }}
+                            <button class="cerrar-alerta" onclick="this.parentElement.remove()">×</button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block contenido %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="pie-pagina">
+        <p>Sistema de Gestión &mdash; Caja Costarricense de Seguro Social</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/funciones.js') }}"></script>
+</body>
+</html>

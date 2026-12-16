@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block titulo %}Inicio{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Panel de Control</h2>
+    <p class="descripcion">Resumen del sistema de gestión de pacientes</p>
+</div>
+
+<!-- Tarjetas de indicadores -->
+{% if indicadores %}
+<div class="tarjetas-grid">
+    <div class="tarjeta tarjeta-azul">
+        <div class="tarjeta-dato">{{ indicadores.total_pacientes }}</div>
+        <div class="tarjeta-etiqueta">Pacientes Activos</div>
+        <a href="{{ url_for('rutas.pacientes') }}" class="tarjeta-enlace">Ver todos →</a>
+    </div>
+    <div class="tarjeta tarjeta-verde">
+        <div class="tarjeta-dato">{{ indicadores.total_medicos }}</div>
+        <div class="tarjeta-etiqueta">Médicos Activos</div>
+        <a href="{{ url_for('rutas.medicos') }}" class="tarjeta-enlace">Ver todos →</a>
+    </div>
+    <div class="tarjeta tarjeta-gris">
+        <div class="tarjeta-dato">{{ indicadores.total_centros }}</div>
+        <div class="tarjeta-etiqueta">Centros de Salud</div>
+        <a href="{{ url_for('rutas.centros') }}" class="tarjeta-enlace">Ver todos →</a>
+    </div>
+    <div class="tarjeta tarjeta-azul">
+        <div class="tarjeta-dato">{{ indicadores.total_consultas }}</div>
+        <div class="tarjeta-etiqueta">Consultas Registradas</div>
+        <a href="{{ url_for('rutas.consultas') }}" class="tarjeta-enlace">Ver todas →</a>
+    </div>
+    <div class="tarjeta tarjeta-verde">
+        <div class="tarjeta-dato">{{ indicadores.total_medicamentos }}</div>
+        <div class="tarjeta-etiqueta">Medicamentos Activos</div>
+        <a href="{{ url_for('rutas.medicamentos') }}" class="tarjeta-enlace">Ver todos →</a>
+    </div>
+</div>
+{% endif %}
+
+<!-- Consultas recientes -->
+<div class="seccion-tabla">
+    <div class="tabla-cabecera">
+        <h3>Consultas Recientes</h3>
+        <a href="{{ url_for('rutas.consultas') }}" class="btn btn-secundario btn-sm">Ver todas</a>
+    </div>
+    {% if consultas_recientes %}
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fecha y Hora</th>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Motivo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas_recientes %}
+            <tr>
+                <td>{{ c.id_consulta }}</td>
+                <td>{{ c.fecha_hora.strftime('%d/%m/%Y %H:%M') if c.fecha_hora else '-' }}</td>
+                <td>{{ c.paciente }}</td>
+                <td>{{ c.medico }}</td>
+                <td>{{ c.motivo[:60] }}{% if c.motivo|length > 60 %}...{% endif %}</td>
+                <td><span class="badge badge-{{ c.estado }}">{{ c.estado|replace('_',' ')|title }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="sin-datos">No hay consultas registradas.</p>
+    {% endif %}
+</div>
+{% endblock %}

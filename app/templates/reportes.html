@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block titulo %}Reportes{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Módulo de Reportes</h2>
+    <p class="descripcion">Consultas basadas en vistas, funciones y cursores de PostgreSQL</p>
+</div>
+
+<div class="reportes-grid">
+    <a href="{{ url_for('rutas.reporte_historial') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Historial Médico por Paciente</div>
+        <div class="reporte-desc">fn_historial_paciente()</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_medicos') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Consultas por Médico</div>
+        <div class="reporte-desc">Cursor: fn_cursor_resumen_medicos()</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_centros') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Consultas por Centro de Salud</div>
+        <div class="reporte-desc">Vista: v_consultas_por_centro</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_stock') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Medicamentos con Stock Bajo</div>
+        <div class="reporte-desc">Cursor: fn_cursor_medicamentos_bajo_stock()</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_laboratorios') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Resultados de Laboratorio</div>
+        <div class="reporte-desc">Vista: v_resultados_laboratorio</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_prescripciones') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Prescripciones Médicas</div>
+        <div class="reporte-desc">Vista: v_prescripciones_detalle</div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_alergias') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Pacientes con Alergias</div>
+        <div class="reporte-desc">JSONB: fn_pacientes_por_alergia() — operador @></div>
+    </a>
+    <a href="{{ url_for('rutas.reporte_auditoria') }}" class="tarjeta-reporte">
+        <div class="reporte-titulo">Registro de Auditoría</div>
+        <div class="reporte-desc">Triggers de auditoría automáticos</div>
+    </a>
+</div>
+{% endblock %}

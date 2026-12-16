@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Consulta{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Consulta Médica</h2>
+    <a href="{{ url_for('rutas.consultas') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="id_paciente">Paciente <span class="requerido">*</span></label>
+                <select id="id_paciente" name="id_paciente" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for p in pacientes %}
+                    <option value="{{ p.id_paciente }}" {{ 'selected' if consulta and consulta.id_paciente == p.id_paciente }}>{{ p.nombre }} {{ p.apellidos }} ({{ p.cedula }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="id_medico">Médico <span class="requerido">*</span></label>
+                <select id="id_medico" name="id_medico" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for m in medicos %}
+                    <option value="{{ m.id_medico }}" {{ 'selected' if consulta and consulta.id_medico == m.id_medico }}>{{ m.nombre }} {{ m.apellidos }} - {{ m.especialidad }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="id_centro">Centro de Salud <span class="requerido">*</span></label>
+                <select id="id_centro" name="id_centro" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for c in centros %}
+                    <option value="{{ c.id_centro }}" {{ 'selected' if consulta and consulta.id_centro == c.id_centro }}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="fecha_hora">Fecha y Hora <span class="requerido">*</span></label>
+                <input type="datetime-local" id="fecha_hora" name="fecha_hora" required
+                       value="{{ consulta.fecha_hora.strftime('%Y-%m-%dT%H:%M') if consulta and consulta.fecha_hora else '' }}"
+                       class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    {% for est in ['programada','en_curso','completada','cancelada'] %}
+                    <option value="{{ est }}" {{ 'selected' if consulta and consulta.estado == est else ('selected' if not consulta and est == 'programada' else '') }}>{{ est|replace('_',' ')|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-grupo form-completo">
+            <label for="motivo">Motivo de Consulta <span class="requerido">*</span></label>
+            <textarea id="motivo" name="motivo" required class="form-control" rows="2">{{ consulta.motivo if consulta else '' }}</textarea>
+        </div>
+        <div class="form-grupo form-completo">
+            <label for="diagnostico">Diagnóstico</label>
+            <textarea id="diagnostico" name="diagnostico" class="form-control" rows="2">{{ consulta.diagnostico if consulta else '' }}</textarea>
+        </div>
+        <div class="form-grupo form-completo">
+            <label for="observaciones">Observaciones</label>
+            <textarea id="observaciones" name="observaciones" class="form-control" rows="2">{{ consulta.observaciones if consulta else '' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-seccion">
+        <h3>Signos Vitales (JSONB)</h3>
+        <p class="form-ayuda">Ingrese los signos vitales en formato JSON. Ejemplo: {"presion_arterial": "120/80", "temperatura": 36.5, "frecuencia_cardiaca": 72, "peso_kg": 70, "saturacion_o2": 98}</p>
+        <div class="form-grupo form-completo">
+            <label for="signos_vitales_json">Signos Vitales (JSON)</label>
+            <textarea id="signos_vitales_json" name="signos_vitales_json" class="form-control form-json" rows="4"
+                      placeholder='{"presion_arterial": "120/80", "temperatura": 36.5, "frecuencia_cardiaca": 72}'>{{ consulta.signos_vitales | tojson(indent=2) if consulta and consulta.signos_vitales else '{}' }}</textarea>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nueva' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.consultas') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

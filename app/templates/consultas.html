@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas Médicas{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Consultas Médicas</h2>
+    <a href="{{ url_for('rutas.nueva_consulta') }}" class="btn btn-primario">+ Nueva Consulta</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por paciente o cédula..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.consultas') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if consultas %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Fecha y Hora</th>
+                <th>Paciente</th>
+                <th>Médico</th>
+                <th>Centro</th>
+                <th>Motivo</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for c in consultas %}
+            <tr>
+                <td>{{ c.id_consulta }}</td>
+                <td>{{ c.fecha_hora.strftime('%d/%m/%Y %H:%M') if c.fecha_hora else '-' }}</td>
+                <td>{{ c.paciente }}</td>
+                <td>{{ c.medico }}</td>
+                <td>{{ c.centro_salud }}</td>
+                <td>{{ c.motivo[:50] }}{% if c.motivo|length > 50 %}...{% endif %}</td>
+                <td><span class="badge badge-{{ c.estado }}">{{ c.estado|replace('_',' ')|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_consulta', id_consulta=c.id_consulta) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_consulta', id_consulta=c.id_consulta) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar la consulta #{{ c.id_consulta }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron consultas.</p>
+    {% endif %}
+</div>
+{% endblock %}

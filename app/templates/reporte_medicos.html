@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titulo %}Consultas por Médico{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Consultas por Médico</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Generado mediante cursor explícito: <code>fn_cursor_resumen_medicos()</code>.</p>
+<div class="seccion-tabla">
+    {% if datos %}
+    <table class="tabla">
+        <thead>
+            <tr><th>Médico</th><th>Especialidad</th><th>Total Consultas</th><th>Completadas</th><th>Canceladas</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.nombre_medico }}</td>
+                <td>{{ d.especialidad }}</td>
+                <td>{{ d.total_consultas }}</td>
+                <td>{{ d.completadas }}</td>
+                <td>{{ d.canceladas }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="sin-datos">No hay datos disponibles.</p>
+    {% endif %}
+</div>
+{% endblock %}

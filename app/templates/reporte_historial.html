@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block titulo %}Historial Médico{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Historial Médico por Paciente</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Utiliza la función almacenada <code>fn_historial_paciente()</code> de PostgreSQL.</p>
+
+<form class="buscador" method="get">
+    <select name="id_paciente" class="form-control" style="max-width:400px">
+        <option value="">-- Seleccione un paciente --</option>
+        {% for p in pacientes %}
+        <option value="{{ p.id_paciente }}" {{ 'selected' if id_paciente == p.id_paciente }}>{{ p.nombre }} {{ p.apellidos }} ({{ p.cedula }})</option>
+        {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primario">Ver Historial</button>
+</form>
+
+{% if paciente %}
+<div class="seccion-tabla">
+    <div class="tabla-cabecera">
+        <h3>Historial de: {{ paciente.nombre }} {{ paciente.apellidos }}</h3>
+        <span>Cédula: {{ paciente.cedula }} | Tipo sangre: {{ paciente.tipo_sangre or '-' }}</span>
+    </div>
+    {% if historial %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr><th>#</th><th>Fecha</th><th>Médico</th><th>Especialidad</th><th>Centro</th><th>Motivo</th><th>Diagnóstico</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+            {% for h in historial %}
+            <tr>
+                <td>{{ h.id_consulta }}</td>
+                <td>{{ h.fecha_hora.strftime('%d/%m/%Y') if h.fecha_hora else '-' }}</td>
+                <td>{{ h.medico }}</td>
+                <td>{{ h.especialidad }}</td>
+                <td>{{ h.centro }}</td>
+                <td>{{ h.motivo[:60] }}{% if h.motivo|length > 60 %}...{% endif %}</td>
+                <td>{{ (h.diagnostico or '-')[:60] }}</td>
+                <td><span class="badge badge-{{ h.estado }}">{{ h.estado|replace('_',' ')|title }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">Este paciente no tiene consultas registradas.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

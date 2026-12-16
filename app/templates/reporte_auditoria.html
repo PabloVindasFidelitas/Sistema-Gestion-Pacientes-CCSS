@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block titulo %}Auditoría{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Registro de Auditoría</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<div class="alerta alerta-info">
+    <strong>Nota académica:</strong> Los registros de auditoría son generados automáticamente por triggers de PostgreSQL. 
+    Esta pantalla es de solo lectura. No se deben modificar ni eliminar estos registros mediante CRUD convencional, 
+    ya que forman el historial de cambios del sistema.
+</div>
+<div class="seccion-tabla">
+    {% if datos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr><th>#</th><th>Tabla</th><th>Operación</th><th>Fecha y Hora</th><th>Usuario BD</th><th>Datos Anteriores</th><th>Datos Nuevos</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.id_auditoria }}</td>
+                <td>{{ d.tabla_afectada }}</td>
+                <td><span class="badge badge-{{ 'advertencia' if d.operacion == 'UPDATE' else 'peligro' if d.operacion == 'DELETE' else 'info' }}">{{ d.operacion }}</span></td>
+                <td>{{ d.fecha_hora.strftime('%d/%m/%Y %H:%M:%S') if d.fecha_hora else '-' }}</td>
+                <td>{{ d.usuario_bd }}</td>
+                <td><code class="json-preview">{{ (d.datos_anteriores | tojson)[:80] if d.datos_anteriores else '-' }}</code></td>
+                <td><code class="json-preview">{{ (d.datos_nuevos | tojson)[:80] if d.datos_nuevos else '-' }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No hay registros de auditoría.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block titulo %}Prescripciones Médicas{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Prescripciones Médicas</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Vista: <code>v_prescripciones_detalle</code>.</p>
+<div class="seccion-tabla">
+    {% if datos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr><th>Fecha</th><th>Paciente</th><th>Médico</th><th>Medicamento</th><th>Dosis</th><th>Frecuencia</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.fecha_emision.strftime('%d/%m/%Y') if d.fecha_emision else '-' }}</td>
+                <td>{{ d.paciente }}</td>
+                <td>{{ d.medico }}</td>
+                <td>{{ d.medicamento }}</td>
+                <td>{{ d.dosis }}</td>
+                <td>{{ d.frecuencia }}</td>
+                <td><span class="badge badge-{{ d.estado }}">{{ d.estado|title }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No hay prescripciones disponibles.</p>
+    {% endif %}
+</div>
+{% endblock %}

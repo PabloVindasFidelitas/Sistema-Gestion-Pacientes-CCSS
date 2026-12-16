@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Médico{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Médico</h2>
+    <a href="{{ url_for('rutas.medicos') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="codigo_prof">Código Profesional <span class="requerido">*</span></label>
+                <input type="text" id="codigo_prof" name="codigo_prof" required maxlength="20"
+                       value="{{ medico.codigo_prof if medico else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="nombre">Nombre <span class="requerido">*</span></label>
+                <input type="text" id="nombre" name="nombre" required maxlength="60"
+                       value="{{ medico.nombre if medico else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="apellidos">Apellidos <span class="requerido">*</span></label>
+                <input type="text" id="apellidos" name="apellidos" required maxlength="80"
+                       value="{{ medico.apellidos if medico else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="especialidad">Especialidad <span class="requerido">*</span></label>
+                <input type="text" id="especialidad" name="especialidad" required maxlength="80"
+                       value="{{ medico.especialidad if medico else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="telefono">Teléfono</label>
+                <input type="text" id="telefono" name="telefono" maxlength="20"
+                       value="{{ medico.telefono if medico else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="correo">Correo Electrónico</label>
+                <input type="email" id="correo" name="correo" maxlength="100"
+                       value="{{ medico.correo if medico else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="id_centro">Centro de Salud</label>
+                <select id="id_centro" name="id_centro" class="form-control">
+                    <option value="">-- Sin asignar --</option>
+                    {% for c in centros %}
+                    <option value="{{ c.id_centro }}" {{ 'selected' if medico and medico.id_centro == c.id_centro }}>{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    <option value="activo" {{ 'selected' if not medico or medico.estado == 'activo' }}>Activo</option>
+                    <option value="inactivo" {{ 'selected' if medico and medico.estado == 'inactivo' }}>Inactivo</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nuevo' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.medicos') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

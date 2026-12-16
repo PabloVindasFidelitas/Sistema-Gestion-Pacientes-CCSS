@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block titulo %}{{ accion }} Prescripción{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>{{ accion }} Prescripción</h2>
+    <a href="{{ url_for('rutas.prescripciones') }}" class="btn btn-secundario">← Volver</a>
+</div>
+
+<div class="formulario-contenedor">
+<form method="post" class="formulario">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+    <div class="form-seccion">
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="id_consulta">Consulta Médica <span class="requerido">*</span></label>
+                <select id="id_consulta" name="id_consulta" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for c in consultas %}
+                    <option value="{{ c.id_consulta }}" {{ 'selected' if prescripcion and prescripcion.id_consulta == c.id_consulta }}>
+                        #{{ c.id_consulta }} - {{ c.paciente }} ({{ c.fecha_hora.strftime('%d/%m/%Y') if c.fecha_hora else '' }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grupo">
+                <label for="id_medicamento">Medicamento <span class="requerido">*</span></label>
+                <select id="id_medicamento" name="id_medicamento" required class="form-control">
+                    <option value="">-- Seleccione --</option>
+                    {% for m in medicamentos %}
+                    <option value="{{ m.id_medicamento }}" {{ 'selected' if prescripcion and prescripcion.id_medicamento == m.id_medicamento }}>
+                        {{ m.nombre }} - {{ m.presentacion or '' }} {{ m.concentracion or '' }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="dosis">Dosis <span class="requerido">*</span></label>
+                <input type="text" id="dosis" name="dosis" required maxlength="60"
+                       value="{{ prescripcion.dosis if prescripcion else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="frecuencia">Frecuencia <span class="requerido">*</span></label>
+                <input type="text" id="frecuencia" name="frecuencia" required maxlength="60"
+                       value="{{ prescripcion.frecuencia if prescripcion else '' }}" class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="duracion">Duración</label>
+                <input type="text" id="duracion" name="duracion" maxlength="60"
+                       value="{{ prescripcion.duracion if prescripcion else '' }}" class="form-control">
+            </div>
+        </div>
+
+        <div class="form-grupo form-completo">
+            <label for="indicaciones">Indicaciones</label>
+            <textarea id="indicaciones" name="indicaciones" class="form-control" rows="3">{{ prescripcion.indicaciones if prescripcion else '' }}</textarea>
+        </div>
+
+        <div class="form-fila">
+            <div class="form-grupo">
+                <label for="fecha_emision">Fecha de Emisión</label>
+                <input type="date" id="fecha_emision" name="fecha_emision"
+                       value="{{ prescripcion.fecha_emision.strftime('%Y-%m-%d') if prescripcion and prescripcion.fecha_emision else '' }}"
+                       class="form-control">
+            </div>
+            <div class="form-grupo">
+                <label for="estado">Estado</label>
+                <select id="estado" name="estado" class="form-control">
+                    {% for est in ['activa','completada','cancelada'] %}
+                    <option value="{{ est }}" {{ 'selected' if prescripcion and prescripcion.estado == est else ('selected' if not prescripcion and est == 'activa' else '') }}>{{ est|title }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-acciones">
+        <button type="submit" class="btn btn-primario">{{ 'Registrar' if accion == 'Nueva' else 'Actualizar' }}</button>
+        <a href="{{ url_for('rutas.prescripciones') }}" class="btn btn-secundario">Cancelar</a>
+    </div>
+</form>
+</div>
+{% endblock %}

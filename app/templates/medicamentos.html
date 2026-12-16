@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block titulo %}Medicamentos{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Medicamentos</h2>
+    <a href="{{ url_for('rutas.nuevo_medicamento') }}" class="btn btn-primario">+ Nuevo Medicamento</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por nombre o código..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.medicamentos') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if medicamentos %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>Código</th>
+                <th>Nombre</th>
+                <th>Presentación</th>
+                <th>Concentración</th>
+                <th>Existencias</th>
+                <th>Vencimiento</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in medicamentos %}
+            <tr class="{{ 'fila-alerta' if m.existencias < 10 }}">
+                <td>{{ m.codigo }}</td>
+                <td>{{ m.nombre }}</td>
+                <td>{{ m.presentacion or '-' }}</td>
+                <td>{{ m.concentracion or '-' }}</td>
+                <td>
+                    <span class="{{ 'badge badge-peligro' if m.existencias == 0 else 'badge badge-advertencia' if m.existencias < 10 else '' }}">
+                        {{ m.existencias }}
+                    </span>
+                </td>
+                <td>{{ m.fecha_vencimiento.strftime('%d/%m/%Y') if m.fecha_vencimiento else '-' }}</td>
+                <td><span class="badge badge-{{ m.estado }}">{{ m.estado|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_medicamento', id_medicamento=m.id_medicamento) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_medicamento', id_medicamento=m.id_medicamento) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar el medicamento {{ m.nombre }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron medicamentos.</p>
+    {% endif %}
+</div>
+{% endblock %}

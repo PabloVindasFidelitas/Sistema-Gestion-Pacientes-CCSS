@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block titulo %}Laboratorios{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Gestión de Laboratorios</h2>
+    <a href="{{ url_for('rutas.nuevo_laboratorio') }}" class="btn btn-primario">+ Nuevo Examen</a>
+</div>
+
+<form class="buscador" method="get">
+    <input type="text" name="busqueda" placeholder="Buscar por paciente o tipo de examen..." value="{{ busqueda }}" class="input-busqueda">
+    <button type="submit" class="btn btn-secundario">Buscar</button>
+    {% if busqueda %}<a href="{{ url_for('rutas.laboratorios') }}" class="btn btn-texto">Limpiar</a>{% endif %}
+</form>
+
+<div class="seccion-tabla">
+    {% if laboratorios %}
+    <div class="tabla-responsiva">
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Paciente</th>
+                <th>Tipo de Examen</th>
+                <th>Solicitud</th>
+                <th>Resultado</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for l in laboratorios %}
+            <tr>
+                <td>{{ l.id_laboratorio }}</td>
+                <td>{{ l.paciente }}</td>
+                <td>{{ l.tipo_examen }}</td>
+                <td>{{ l.fecha_solicitud.strftime('%d/%m/%Y') if l.fecha_solicitud else '-' }}</td>
+                <td>{{ l.fecha_resultado.strftime('%d/%m/%Y') if l.fecha_resultado else 'Pendiente' }}</td>
+                <td><span class="badge badge-{{ l.estado }}">{{ l.estado|replace('_',' ')|title }}</span></td>
+                <td class="acciones">
+                    <a href="{{ url_for('rutas.editar_laboratorio', id_laboratorio=l.id_laboratorio) }}" class="btn btn-sm btn-editar">Editar</a>
+                    <form method="post" action="{{ url_for('rutas.eliminar_laboratorio', id_laboratorio=l.id_laboratorio) }}" class="form-inline" onsubmit="return confirmarEliminar('¿Eliminar el examen #{{ l.id_laboratorio }}?')">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <button type="submit" class="btn btn-sm btn-eliminar">Eliminar</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    {% else %}
+    <p class="sin-datos">No se encontraron exámenes de laboratorio.</p>
+    {% endif %}
+</div>
+{% endblock %}

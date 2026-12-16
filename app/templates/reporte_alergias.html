@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block titulo %}Pacientes con Alergias{% endblock %}
+
+{% block contenido %}
+<div class="cabecera-pagina">
+    <h2>Búsqueda de Pacientes por Alergia</h2>
+    <a href="{{ url_for('rutas.reportes') }}" class="btn btn-secundario">← Reportes</a>
+</div>
+<p class="form-ayuda">Utiliza el operador JSONB <code>@&gt;</code> sobre el campo <code>info_medica</code>. Función: <code>fn_pacientes_por_alergia()</code>.</p>
+
+<form class="buscador" method="get">
+    <input type="text" name="alergia" placeholder="Nombre de la alergia (ej: Penicilina)" value="{{ alergia }}" class="input-busqueda">
+    <button type="submit" class="btn btn-primario">Buscar</button>
+</form>
+
+{% if alergia %}
+<div class="seccion-tabla">
+    <div class="tabla-cabecera">
+        <h3>Pacientes con alergia a: "{{ alergia }}"</h3>
+        <span>{{ datos|length }} resultado(s)</span>
+    </div>
+    {% if datos %}
+    <table class="tabla">
+        <thead>
+            <tr><th>Cédula</th><th>Nombre</th><th>Alergias Registradas (JSONB)</th></tr>
+        </thead>
+        <tbody>
+            {% for d in datos %}
+            <tr>
+                <td>{{ d.cedula }}</td>
+                <td>{{ d.nombre }}</td>
+                <td><code>{{ d.alergias | tojson }}</code></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="sin-datos">No se encontraron pacientes con alergia a "{{ alergia }}".</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
