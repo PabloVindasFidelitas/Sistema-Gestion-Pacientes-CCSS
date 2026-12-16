@@ -12,8 +12,6 @@ Este proyecto implementa un modelo híbrido usando PostgreSQL con JSONB, que es 
 | `consultas` | `signos_vitales` | Presión arterial, temperatura, frecuencia cardíaca, peso, talla, saturación O₂ |
 | `laboratorios` | `resultados` | Parámetros con valor, unidad y rango de referencia |
 
-### ¿Por qué JSONB y no columnas normales?
-
 - **`info_medica`**: cada paciente tiene alergias y antecedentes distintos. No tiene sentido crear 50 columnas opcionales cuando la mayoría estarían vacías.
 - **`signos_vitales`**: no siempre se toman todos los signos. Con JSONB se guarda solo lo que se midió, sin NULLs en todas partes.
 - **`resultados`**: un hemograma tiene 15 parámetros, una espirometría tiene 4 completamente distintos. Imposible modelar con columnas fijas.
