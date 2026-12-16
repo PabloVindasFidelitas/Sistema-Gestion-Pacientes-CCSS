@@ -1,7 +1,4 @@
 # Sistema de Gestión de Pacientes - CCSS
-Proyecto académico — Bases de Datos NoSQL | Python + Flask + PostgreSQL
-
----
 
 ## Justificacion NoSQL
 
