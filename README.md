@@ -3,9 +3,9 @@ Proyecto académico — Bases de Datos NoSQL | Python + Flask + PostgreSQL
 
 ---
 
-## ¿Por qué cuenta como NoSQL?
+## Justificacion NoSQL
 
-Este proyecto implementa un **modelo híbrido** usando PostgreSQL con JSONB, que es el enfoque que usan empresas como Instagram, Uber y GitLab en producción. No es una base de datos puramente relacional ni puramente documental — es lo mejor de ambos mundos.
+Este proyecto implementa un modelo híbrido usando PostgreSQL con JSONB, que es el enfoque que usan empresas como Instagram, Uber y GitLab en producción. No es una base de datos puramente relacional ni puramente documental
 
 ### Campos JSONB implementados
 
@@ -73,5 +73,3 @@ Abrir: **http://127.0.0.1:5000**
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
-
-42 pruebas — 42 exitosas, incluidas pruebas específicas de operaciones JSONB.
